@@ -1,0 +1,8 @@
+# inhibits the inclusion of specific files that belong to the build context
+# root directory that may contain compiled python files python files
+__pycache__
+# configuration files of uwsgi (used for local tests)
+*.ini
+# the main script file and several modules (not needed)
+artemis.py
+testSuite.py

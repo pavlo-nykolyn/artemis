@@ -35,4 +35,9 @@ currently, the following commands are supported:
 - uptime (there is no need to use either the shell or modify _PATH_);
 - restart_container.sh (see my *ydalir* repository).
 
+## Additional resources
+
+[REST API](docs/REST_API.md)
+[Class diagram](docs/artemis_class_diagram.drawio)
+
 

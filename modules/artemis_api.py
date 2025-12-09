@@ -6,7 +6,7 @@ Provides a REST API for the artemis program
 """
 
 import argparse
-from flask import Flask, request, jsonify
+from flask import Flask, request
 from flask_cors import CORS
 from jsonschema import validate
 from jsonschema.exceptions import ValidationError

@@ -69,6 +69,7 @@ anInitializer = Initializer(aParser,
                             executable_dir=input_arguments[options[2]['Namespace-ID']],
                             aLogger=aLogger)
 answer, return_code = anInitializer.invoke()
+
 processed_data = {}
 if (answer and
     return_code == 0) :

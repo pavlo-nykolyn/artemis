@@ -1,5 +1,5 @@
 # Author: Pavlo Nykolyn
-# Last modification date: 18/11/2025
+# Last modification date: 09/12/2025
 
 """
 Defines the Initializer class. Its instance initializes an external
@@ -95,6 +95,15 @@ class Initializer :
                                       text=True,
                                       shell=self.use_shell,
                                       env=self.current_environment)
+            if response.stderr :
+               # I do prefer to show the standard error stream and then launch the exception
+               if self.aLogger :
+                  self.aLogger.append('[stderr] {}'.format(response.stderr),
+                                      Logger.prefixes['wrn'],
+                                      f_ts=True,
+                                      func_name=Initializer.invoke.__qualname__,
+                                      module_name=__name__)
+               response.check_returncode()
          except subprocess.CalledProcessError as CalledProcessError :
             if self.aLogger :
                self.aLogger.append('{} returned code {}'.format(CalledProcessError.cmd,
@@ -114,6 +123,5 @@ class Initializer :
                                    module_name=__name__)
             command_return_code = errno.ENOENT
          else :
-            print(response.stderr)
             answer = response.stdout
       return answer, command_return_code

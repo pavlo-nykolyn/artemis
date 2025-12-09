@@ -1,5 +1,5 @@
 # Author: Pavlo Nykolyn
-# Last modification date: 19/11/2025
+# Last modification date: 09/12/2025
 
 """
 Defines the Command class. Its instances can be used
@@ -16,6 +16,33 @@ class Command :
                          'restart_container.sh'
                         )
    ts_component = re.compile(r'[1-9][0-9]*|0') # the --pretty option may be a use case for this pattern
+   # ----------
+   # used for free parsing
+   free_measurement_options = ('--bytes',
+                               '--kilo',
+                               '--kibi',
+                               '--mega',
+                               '--mebi',
+                               '--giga',
+                               '--gibi',
+                               '--tera',
+                               '--tebi',
+                               '--peta',
+                               '--pebi'
+                              )
+   free_measurement_units = {'--bytes' : '',
+                             '--kilo' : 'kB',
+                             '--kibi' : 'kiB',
+                             '--mega' : 'MB',
+                             '--mebi' : 'MiB',
+                             '--giga' : 'GB',
+                             '--gibi' : 'GiB',
+                             '--tera' : 'TB',
+                             '--tibi' : 'TiB',
+                             '--peta' : 'PB',
+                             '--pibi' : 'PiB'
+                            }
+   # ----------
 
    def __init__(self,
                 name,
@@ -45,7 +72,53 @@ class Command :
       """
       pretty_output = {}
       if self.name == Command.supported_commands[0] :
-         pass
+         measurement_unit = Command.free_measurement_units['--kilo']
+         for option in self.options :
+            if option in Command.free_measurement_options :
+               measurement_unit = Command.free_measurement_units[option]
+               break
+         try :
+            # at least three lines are expected whenever the --line option is not used
+            headers = lines[0].split()
+            # ignoring the identifiers of both the RAM-related values and the swap-related values
+            ram_values = lines[1].split()[1:]
+            swap_values = lines[2].split()[1:]
+            # associating the values to the headers
+            pretty_output = {'ram' : {},
+                             'swap' : {}
+                            }
+            ram_ids = range(len(ram_values))
+            swap_ids = range(len(swap_values))
+            header_ids = range(len(headers))
+            for pos in header_ids :
+               if pos in ram_ids :
+                  pretty_output['ram'][headers[pos]] = ram_values[pos]
+                  if measurement_unit :
+                     pretty_output['ram'][headers[pos]] += ' ' + measurement_unit
+               if pos in swap_ids :
+                  pretty_output['swap'][headers[pos]] = swap_values[pos]
+                  if measurement_unit :
+                     pretty_output['swap'][headers[pos]] += ' ' + measurement_unit
+         except TypeError :
+            if 'error' not in pretty_output :
+               pretty_output.clear()
+               pretty_output['error'] = 'a line returned by free is not encoded as a string'
+            if self.aLogger :
+               self.aLogger.append('a line is expected to be encoded as a string',
+                                   Logger.prefixes['err'],
+                                   f_ts=True,
+                                   func_name=Command.extract.__qualname__,
+                                   module_name=__name__)
+         except IndexError :
+            if 'error' not in pretty_output :
+               pretty_output.clear()
+               pretty_output['error'] = 'a line, expected to be returned by free, does not exists'
+            if self.aLogger :
+               self.aLogger.append('a line has not been found',
+                                   Logger.prefixes['err'],
+                                   f_ts=True,
+                                   func_name=Command.extract.__qualname__,
+                                   module_name=__name__)
       elif self.name == Command.supported_commands[1] :
          # a single line is expected
          try :
